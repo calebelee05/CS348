@@ -1,0 +1,61 @@
+<h1>Booking Report</h1>
+
+{% for e in errors %}<p style="color:red;">{{ e }}</p>{% endfor %}
+
+<form method="get">
+    <label>Equipment:</label>
+    <select name="equipment">
+        <option value="">-- All --</option>
+        {% for eq in equipment_list %}
+        <option value="{{ eq.id }}" {% if filters.equipment == eq.id|stringformat:"s" %}selected{% endif %}>
+            {{ eq.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Lab:</label>
+    <select name="lab">
+        <option value="">-- All --</option>
+        {% for lab in labs %}
+        <option value="{{ lab.id }}" {% if filters.lab == lab.id|stringformat:"s" %}selected{% endif %}>
+            {{ lab.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>From:</label>
+    <input type="date" name="start_date" value="{{ filters.start_date }}">
+
+    <label>To:</label>
+    <input type="date" name="end_date" value="{{ filters.end_date }}">
+
+    <button type="submit">Filter</button>
+</form>
+
+<h2>Stats</h2>
+<p>Total bookings: {{ stats.total_bookings }}</p>
+<p>Average duration: {{ stats.avg_duration }}</p>
+
+<h2>Matching Bookings</h2>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Equipment</th>
+        <th>Lab</th>
+        <th>Researcher</th>
+        <th>Start</th>
+        <th>End</th>
+    </tr>
+    {% for b in bookings %}
+    <tr>
+        <td>{{ b.equipment.name }}</td>
+        <td>{{ b.equipment.lab.name }}</td>
+        <td>{{ b.researcher.name }}</td>
+        <td>{{ b.start_time }}</td>
+        <td>{{ b.end_time }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No bookings match these filters.</td></tr>
+    {% endfor %}
+</table>
+
+<p><a href="{% url 'booking_list' %}">Back to list</a></p>

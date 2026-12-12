@@ -1,0 +1,39 @@
+<h1>{% if booking %}Edit{% else %}New{% endif %} Booking</h1>
+
+{% if error %}<p style="color:red;">{{ error }}</p>{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Equipment:</label>
+    <select name="equipment" required>
+        {% for eq in equipment_list %}
+        <option value="{{ eq.id }}" {% if form.equipment == eq.id|stringformat:"s" %}selected{% endif %}>
+            {{ eq.name }} ({{ eq.lab.name }})
+        </option>
+        {% endfor %}
+    </select><br><br>
+
+    <label>Researcher name:</label>
+    <input type="text" name="researcher_name" list="researcher-names" value="{{ form.researcher_name }}"
+           maxlength="100" autocomplete="off" required>
+    <datalist id="researcher-names">
+        {% for r in researchers %}<option value="{{ r.name }}"></option>{% endfor %}
+    </datalist><br><br>
+
+    <label>Researcher email (only needed for a new researcher):</label>
+    <input type="email" name="researcher_email" value="{{ form.researcher_email }}" maxlength="254"><br><br>
+
+    <label>Start time:</label>
+    <input type="datetime-local" name="start_time" value="{{ form.start_time }}" required><br><br>
+
+    <label>End time:</label>
+    <input type="datetime-local" name="end_time" value="{{ form.end_time }}" required><br><br>
+
+    <label>Purpose:</label>
+    <textarea name="purpose">{{ form.purpose }}</textarea><br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<p><a href="{% url 'booking_list' %}">Back to list</a></p>
